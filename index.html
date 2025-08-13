@@ -979,6 +979,22 @@ $('#darkToggle').addEventListener('change',()=>{
 $('#fMode').addEventListener('change',renderHistory);
 $('#fCat').addEventListener('change',renderHistory);
 $('#fDiff').addEventListener('change',renderHistory);
+
+// Klick för att byta svårighet (mus & touch)
+$$('#controls .hStack [data-diff]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    difficulty = +btn.dataset.diff;           // 1..4
+    prefs.lastDifficulty = difficulty;
+    saveAll();
+    applyPrefsToUI();                          // färga aktiv knapp
+    // Valfritt: gör bytet omedelbart gällande genom ny uppgift:
+    // startNewProblem();
+    // Återfokusera på svarsfältet för snabb inmatning:
+    const a = $('#answer'); a.focus(); a.select();
+    announce('Svårighet: '+difficultyName(difficulty));
+  });
+});
+
 $$('.quickpad .q').forEach(b=>b.addEventListener('click',()=>{
   const a=$('#answer'); let v=parseNum(a.value)||0;
   const k=b.getAttribute('data-q');
@@ -986,15 +1002,38 @@ $$('.quickpad .q').forEach(b=>b.addEventListener('click',()=>{
   a.value = (String(v).replace('.',',')); a.focus(); a.select();
 }));
 document.addEventListener('keydown', (e)=>{
-  if(e.key==='Enter'){ e.preventDefault(); if(answered) nextQuestion(); else submitAnswer(false); }
-  else if(e.key==='n' || e.key==='N'){ e.preventDefault(); if(!answered) submitAnswer(false); nextQuestion(); }
-  else if(e.key==='h' || e.key==='H'){ e.preventDefault(); $('#hintBtn').click(); }
-  else if(e.key==='r' || e.key==='R'){ e.preventDefault(); $('#solveBtn').click(); }
-  else if(['1','2','3','4'].includes(e.key)){ e.preventDefault(); difficulty=+e.key; prefs.lastDifficulty=difficulty; saveAll(); applyPrefsToUI(); }
-  else if(e.key==='c' || e.key==='C'){ e.preventDefault(); $('#catSel').focus(); }
-  else if(e.key==='t' || e.key==='T'){ e.preventDefault(); $('#timerToggle').click(); }
-  else if(e.key==='d' || e.key==='D'){ e.preventDefault(); $('#darkToggle').click(); }
+  if(e.key==='Enter'){
+    e.preventDefault();
+    if(answered) nextQuestion(); else submitAnswer(false);
+  }
+  else if(e.key==='n' || e.key==='N'){
+    e.preventDefault();
+    if(!answered) submitAnswer(false);
+    nextQuestion();
+  }
+  else if(e.key==='h' || e.key==='H'){
+    e.preventDefault();
+    $('#hintBtn').click();
+  }
+  else if(e.key==='r' || e.key==='R'){
+    e.preventDefault();
+    $('#solveBtn').click();
+  }
+  // ❌ borttagen: else if(['1','2','3','4'].includes(e.key)){ ... }
+  else if(e.key==='c' || e.key==='C'){
+    e.preventDefault();
+    $('#catSel').focus();
+  }
+  else if(e.key==='t' || e.key==='T'){
+    e.preventDefault();
+    $('#timerToggle').click();
+  }
+  else if(e.key==='d' || e.key==='D'){
+    e.preventDefault();
+    $('#darkToggle').click();
+  }
 });
+
 /** ========= INIT ========= **/
 function init(){
   setThemeFromPrefs();
@@ -1059,4 +1098,5 @@ const origUpdateStats = updateStats;
 updateStats = function(...args){ origUpdateStats.apply(this,args); renderHUD(); };
 </script>
 </body>
+
 </html>
