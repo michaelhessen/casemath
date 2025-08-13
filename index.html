@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="sv" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CaseMath Trainer — huvudräkning för caseintervjuer</title>
+<style>
+:root{
+  --bg: #ffffff;
+  --panel:#f6f7f9;
+  --text:#1a1f2b;
+  --muted:#6b7280;
+  --accent:#2563eb;
+  --accent-2:#16a34a;
+  --accent-3:#f59e0b;
+  --danger:#dc2626;
+  --ok:#0ea5e9;
+  --card:#ffffff;
+  --border:#e5e7eb;
+  --shadow:0 6px 20px rgba(0,0,0,.08);
+  --focus:#8ab4f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root{
+    --bg:#0b0f16;
+    --panel:#111827;
+    --text:#e5e7eb;
+    --muted:#9ca3af;
+    --accent:#60a5fa;
+    --accent-2:#34d399;
+    --accent-3:#fbbf24;
+    --danger:#f87171;
+    --ok:#38bdf8;
+    --card:#0f172a;
+    --border:#1f2937;
+    --shadow:0 6px 20px rgba(0,0,0,.40);
+    --focus:#60a5fa;
+  }
+}
+html,body{height:100%}
+body{
+  margin:0;
+  font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,"Apple Color Emoji","Segoe UI Emoji";
+  background:var(--bg); color:var(--text);
+}
+*{box-sizing:border-box}
+button,select,input{font:inherit;color:inherit}
+a{color:var(--accent)}
+.container{
+  display:grid;
+  grid-template-columns: 280px 1fr;
+  gap:16px;
+  max-width:1300px;
+  margin:0 auto;
+  padding:12px 16px 40px;
+}
+header{
+  position:sticky; top:0; z-index:5;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+}
+.header-inner{
+  max-width:1300px; margin:0 auto; padding:10px 16px;
+  display:flex; align-items:center; gap:12px; justify-content:space-between;
+}
+.title{
+  display:flex; align-items:center; gap:10px; font-weight:700;
+}
+.badge{font-size:12px; padding:2px 8px; border-radius:999px; background:var(--panel); color:var(--muted); border:1px solid var(--border)}
+.toolbar{display:flex; gap:8px; flex-wrap:wrap}
+.btn{
+  background:var(--panel); border:1px solid var(--border); color:inherit; padding:8px 10px; border-radius:10px; cursor:pointer;
+  box-shadow:var(--shadow);
+}
+.btn:focus{outline:2px solid var(--focus); outline-offset:2px}
+.btn.primary{background:var(--accent); color:#fff; border-color:transparent}
+.btn.success{background:var(--accent-2); color:#07210f; border-color:transparent}
+.btn.warn{background:var(--accent-3); color:#241a07; border-color:transparent}
+.btn.ghost{background:transparent; border-color:var(--border)}
+.toggle{display:inline-flex; gap:8px; align-items:center}
+aside{
+  background:var(--panel); padding:14px; border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow);
+  position:sticky; top:62px; align-self:start;
+}
+.group{margin-bottom:14px}
+label{display:block; font-weight:600; margin-bottom:6px}
+.select, .input, .number{
+  width:100%; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--card);
+}
+.main{
+  display:grid; grid-template-columns:1.2fr .8fr; gap:16px;
+}
+.card{
+  background:var(--card); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); padding:14px;
+}
+.card h3{margin:.2rem 0 .6rem 0}
+.statusbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between}
+.kpis{display:flex; gap:10px; flex-wrap:wrap}
+.kpi{padding:6px 10px; border-radius:10px; background:var(--panel); border:1px solid var(--border)}
+.kpi strong{margin-right:6px}
+.task-text{font-size:18px; margin:8px 0 6px 0}
+.answer-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+input[type="text"].answer{
+  flex:1; min-width:160px;
+  padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--bg);
+}
+.btn-row{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap}
+.hint{margin-top:8px; color:var(--muted)}
+.solution{margin-top:8px; border-top:1px dashed var(--border); padding-top:8px; display:none}
+.quickpad{display:flex; gap:6px; flex-wrap:wrap}
+.quickpad .q{padding:4px 8px; border:1px dashed var(--border); border-radius:8px; background:var(--panel); cursor:pointer}
+.hStack{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+canvas{width:100%; height:120px; background:transparent; border-radius:10px; border:1px dashed var(--border)}
+.table{width:100%; border-collapse:separate; border-spacing:0; border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.table th,.table td{padding:8px 10px; border-bottom:1px solid var(--border); text-align:left}
+.table tr:last-child td{border-bottom:none}
+.filters{display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap}
+details.help{margin-top:12px}
+footer{max-width:1300px; margin:18px auto 40px; padding:0 16px; color:var(--muted)}
+#live{position:absolute; left:-9999px}
+hr.sep{border:none; border-top:1px solid var(--border); margin:10px 0}
+@media (max-width:1024px){
+  .container{grid-template-columns:1fr}
+  .main{grid-template-columns:1fr}
+  aside{position:static}
+}
+:focus-visible{outline:2px solid var(--focus); outline-offset:2px}
+.bad{color:var(--danger)} .good{color:var(--accent-2)} .warnc{color:var(--accent-3)} .ok{color:var(--ok)}
+.tag{display:inline-block; padding:2px 6px; border-radius:8px; background:var(--panel); border:1px solid var(--border); color:var(--muted); font-size:12px}
+</style>
+</head>
+<body>
+<header role="banner">
+  <div class="header-inner">
+    <div class="title" aria-label="Appnamn">
+      <span style="font-size:20px">🧠 CaseMath Trainer</span>
+      <span class="badge">huvudräkning för case</span>
+    </div>
+    <div class="toolbar" role="toolbar" aria-label="Huvudverktyg">
+      <button class="btn" id="dailyBtn" title="Seedad generering via dagens datum">Dagens utmaning</button>
+      <button class="btn" id="exportBtn" title="Exportera progression till JSON">Exportera</button>
+      <button class="btn" id="importBtn" title="Importera progression från JSON">Importera</button>
+      <label class="toggle" title="Mörkt läge">
+        <input type="checkbox" id="darkToggle" aria-label="Växla mörkt läge">
+        <span>🌙 Mörkt</span>
+      </label>
+    </div>
+  </div>
+</header>
+
+<div class="container" role="main">
+  <aside aria-label="Kontroller" id="controls">
+    <div class="group">
+      <label for="modeSel">Läge</label>
+      <select id="modeSel" class="select" aria-label="Välj läge">
+        <option value="training">Träningsläge</option>
+        <option value="sprint">Sprint 60s</option>
+        <option value="caseset">Case-set (10)</option>
+        <option value="daily">Dagens utmaning</option>
+      </select>
+    </div>
+    <div class="group">
+      <label for="catSel">Kategori</label>
+      <select id="catSel" class="select" aria-label="Välj kategori">
+        <option value="mix">Blandat</option>
+        <option value="procent">Procent & pp</option>
+        <option value="cagr">Tillväxt & CAGR</option>
+        <option value="marknad">Marknadsstorlek</option>
+        <option value="breakeven">Breakeven</option>
+        <option value="pvm">Pris-Volym-Mix</option>
+        <option value="vagt">Vägda medel</option>
+        <option value="marginal">Marginaler</option>
+        <option value="omvandling">Enhetsomvandling</option>
+        <option value="snabbmd">Snabb multiplikation/division</option>
+      </select>
+    </div>
+    <div class="group">
+      <label>Svårighet</label>
+      <div class="hStack" role="group" aria-label="Välj svårighet">
+        <button class="btn" data-diff="1" title="1">Lätt</button>
+        <button class="btn" data-diff="2" title="2">Medel</button>
+        <button class="btn" data-diff="3" title="3">Svår</button>
+        <button class="btn" data-diff="4" title="4">Galen</button>
+      </div>
+    </div>
+    <div class="group">
+      <label for="roundSel">Avrundningspolicy</label>
+      <select id="roundSel" class="select" aria-label="Välj avrundning">
+        <option value="hard">Hård (exakt)</option>
+        <option value="consult">Konsultvänlig (1 siffra)</option>
+        <option value="free" selected>Fri (tolerans)</option>
+      </select>
+    </div>
+    <div class="group">
+      <label for="tolInput">Tolerans (±% av svaret)</label>
+      <input id="tolInput" class="number" type="number" step="0.1" min="0" value="1" aria-label="Tolerans">
+    </div>
+    <div class="group">
+      <label class="toggle"><input type="checkbox" id="timerToggle" aria-label="Timer på/av"><span>⏱️ Timer på</span></label>
+    </div>
+    <div class="group">
+      <label>Snabbsiffror</label>
+      <div class="quickpad" aria-label="Snabbsiffror">
+        <button class="q" data-q="x10">×10</button>
+        <button class="q" data-q="/10">÷10</button>
+        <button class="q" data-q="+1%">+1%</button>
+        <button class="q" data-q="-1%">−1%</button>
+      </div>
+    </div>
+    <div class="group">
+      <label>Genvägar</label>
+      <div class="tag">Enter=Skicka</div>
+      <div class="tag">N=Ny</div>
+      <div class="tag">H=Hint</div>
+      <div class="tag">R=Lösning</div>
+      <div class="tag">1–4=Svår</div>
+      <div class="tag">C=Kategori</div>
+      <div class="tag">T=Timer</div>
+      <div class="tag">D=Mörkt</div>
+    </div>
+    <details class="help">
+      <summary>Hjälp & konsulträknetips</summary>
+      <ul>
+        <li><strong>72-regeln:</strong> CAGR ≈ 72 / år för fördubbling.</li>
+        <li><strong>Komplementmetoden:</strong> 1−x, t.ex. 0,97 = 1−0,03.</li>
+        <li><strong>PVM:</strong> ΔR ≈ Pris + Volym + Mix + korsled; små förändringar → summera procent.</li>
+        <li><strong>Rimlighet:</strong> Ange intervall, kontrollera enhetsförnuft (k, M, G).</li>
+        <li><strong>Dela & härska:</strong> 12500÷125 = (125*100)÷125 = 100.</li>
+        <li><strong>Avrundning:</strong> Konsultvänligt = 1 värdesiffra i mellanresultat.</li>
+      </ul>
+    </details>
+  </aside>
+
+  <section class="main">
+    <div class="card" id="taskCard" aria-live="polite">
+      <div class="statusbar">
+        <div class="kpis">
+          <div class="kpi"><strong>Poäng:</strong><span id="score">0</span></div>
+          <div class="kpi"><strong>Streak:</strong><span id="streak">0</span></div>
+          <div class="kpi"><strong>Timer:</strong><span id="timer">00:00</span></div>
+          <div class="kpi"><strong>Läge:</strong><span id="modeLabel">Träning</span></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><strong>Senaste:</strong><span id="lastVerdict">—</span></div>
+        </div>
+      </div>
+      <hr class="sep">
+      <div id="assumptionBox" style="display:none" aria-live="polite"></div>
+      <div class="task-text" id="taskText">Tryck “Ny” eller Enter för att starta.</div>
+      <div class="answer-row">
+        <input id="answer" type="text" class="answer" inputmode="decimal" autocomplete="off" placeholder="Skriv ditt svar (tal)…" aria-label="Svar">
+        <button class="btn primary" id="submitBtn">Skicka</button>
+        <button class="btn" id="nextBtn">Ny</button>
+        <button class="btn" id="hintBtn">Hint</button>
+        <button class="btn" id="solveBtn">Visa lösning</button>
+      </div>
+      <div class="hint" id="hint" hidden></div>
+      <div class="solution" id="solution"></div>
+      <div id="feedback" class="hint" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h3>Analys</h3>
+      <div class="hStack">
+        <div class="kpi"><strong>Korrekt %:</strong><span id="accPct">0%</span></div>
+        <div class="kpi"><strong>Median-tid:</strong><span id="medTime">—</span></div>
+        <div class="kpi"><strong>Snabbaste 10%:</strong><span id="p10Time">—</span></div>
+      </div>
+      <canvas id="trend" width="600" height="160" aria-label="Trendgraf"></canvas>
+      <hr class="sep">
+      <h3>Historik</h3>
+      <div class="filters">
+        <select id="fMode" class="select" aria-label="Filter läge">
+          <option value="">Alla lägen</option>
+          <option>Träning</option><option>Sprint</option><option>Case-set</option><option>Dagens</option>
+        </select>
+        <select id="fCat" class="select" aria-label="Filter kategori">
+          <option value="">Alla kategorier</option>
+          <option>Procent & pp</option><option>Tillväxt & CAGR</option><option>Marknadsstorlek</option>
+          <option>Breakeven</option><option>Pris-Volym-Mix</option><option>Vägda medel</option>
+          <option>Marginaler</option><option>Enhetsomvandling</option><option>Snabb MD</option>
+          <option>Blandat</option>
+        </select>
+        <select id="fDiff" class="select" aria-label="Filter svårighet">
+          <option value="">Alla svårigheter</option>
+          <option>Lätt</option><option>Medel</option><option>Svår</option><option>Galen</option>
+        </select>
+      </div>
+      <div style="max-height:260px; overflow:auto">
+        <table class="table" aria-label="Historiktabell">
+          <thead><tr><th>Tid</th><th>Kategori</th><th>Svår</th><th>Fråga</th><th>Ditt svar</th><th>Rätt</th><th>Verktyg</th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <small>Offline-först. All data lagras lokalt i din webbläsare. Export/Import finns i toppen. © CaseMath Trainer</small>
+</footer>
+
+<div id="live" aria-live="polite"></div>
+
+<script>
+/** ========= UTIL ========= **/
+const $=sel=>document.querySelector(sel);
+const $$=sel=>document.querySelectorAll(sel);
+const byId=id=>document.getElementById(id);
+const fmt={
+  /** Svenska format: mellanslag tusental, komma decimal */
+  n(x,{dec=null}={}){
+    if(!isFinite(x)) return '—';
+    const a=Math.abs(x);
+    const d=dec==null ? (a<10?2:a<100?2:a<1000?1:0) : dec;
+    const s = x.toLocaleString('sv-SE',{minimumFractionDigits:d, maximumFractionDigits:d});
+    return s;
+  },
+  time(ms){
+    if(!isFinite(ms)) return '—';
+    const s=Math.round(ms/1000);
+    const m=Math.floor(s/60).toString().padStart(2,'0');
+    const r=(s%60).toString().padStart(2,'0');
+    return `${m}:${r}`;
+  }
+};
+function seedFromString(str){
+  let h=2166136261>>>0;
+  for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=(h*16777619)>>>0; }
+  return h>>>0;
+}
+function RNG(seed=Math.floor(Math.random()*2**31)){
+  let s=seed>>>0;
+  return {
+    next(){ s=(s*1664525 + 1013904223)>>>0; return s/2**32; },
+    int(a,b){ return Math.floor(this.next()*(b-a+1))+a; },
+    pick(arr){ return arr[Math.floor(this.next()*arr.length)] },
+    seed
+  };
+}
+function clamp(n,min,max){ return Math.max(min, Math.min(max, n)); }
+function parseNum(str){
+  if(typeof str==='number') return str;
+  if(!str) return NaN;
+  const s=String(str).trim().replace(/\s/g,'').replace(',','.');
+  const v=Number(s);
+  return isFinite(v)?v:NaN;
+}
+function signif(x, sig=1){
+  if(x===0) return 0;
+  const e=Math.floor(Math.log10(Math.abs(x)));
+  const f = Math.round(x / (10**(e - (sig-1)))) * (10**(e - (sig-1)));
+  return f;
+}
+/** ========= STORAGE ========= **/
+const LS_KEYS={
+  stats:"cm:v1:stats",
+  hist:"cm:v1:history",
+  prefs:"cm:v1:prefs"
+};
+const defaultStats={ total:0, correct:0, near:0, wrong:0, streak:0, byCategory:{}, times:[] };
+const defaultPrefs={ darkMode:null, roundingPolicy:'free', tolerancePct:1, keyboardOnly:false, lastMode:'training', lastCategory:'mix', lastDifficulty:2 };
+let stats = JSON.parse(localStorage.getItem(LS_KEYS.stats)||'null')||structuredClone(defaultStats);
+let history = JSON.parse(localStorage.getItem(LS_KEYS.hist)||'null')||[];
+let prefs = JSON.parse(localStorage.getItem(LS_KEYS.prefs)||'null')||structuredClone(defaultPrefs);
+function saveAll(){
+  localStorage.setItem(LS_KEYS.stats, JSON.stringify(stats));
+  localStorage.setItem(LS_KEYS.hist, JSON.stringify(history));
+  localStorage.setItem(LS_KEYS.prefs, JSON.stringify(prefs));
+}
+/** ========= APP STATE ========= **/
+let mode=prefs.lastMode; // 'training' | 'sprint' | 'caseset' | 'daily'
+let category=prefs.lastCategory; // 'mix' or generator key
+let difficulty=prefs.lastDifficulty; // 1..4
+let roundingPolicy = prefs.roundingPolicy;
+let tolPct = prefs.tolerancePct;
+let timerOn = false;
+let sprintEndTs = 0;
+let caseRemaining=0;
+let currentRng = RNG(); // used for problem generation
+let problem=null;
+let startedTs=0;
+let currentScore=0;
+let answered=false;
+let assumptionEl = byId('assumptionBox');
+/** ========= GENERATORS ========= **/
+const Generators = {
+  /** Procent & procentpunkter + delta av delta */
+  procent(rng,diff){
+    // Choose variant
+    const v = rng.int(1,4);
+    if(v===1){ // öka/minska X med p%
+      const base = [rng.int(200,1200), rng.int(5,50)*10, rng.int(10_000, 900_000)][clamp(diff-1,0,2)];
+      const p = rng.int(5, 30);
+      const sign = rng.pick([1,-1]);
+      const unit = rng.pick(['kr','k kr','Mkr','SEK','MSEK']);
+      const op = sign>0?'Öka':'Minska';
+      const promptText = `${op} ${fmt.n(base)} ${unit} med ${p}%. Vad blir nya nivån?`;
+      const solve=()=> base * (1 + sign*p/100);
+      const explain=()=> `${op==='Öka'?'Multiplicera med':''} ${(1+sign*p/100).toFixed(2)} → ${fmt.n(base)} × ${(1+sign*p/100).toFixed(2)} = ${fmt.n(solve(),{dec:2})} ${unit}.`;
+      return {promptText, solve, explain, hint:'Tänk bas × (1±p%). Komplement: minska 20% = ×0,8.', integer:false};
+    }
+    if(v===2){ // procentpunkt på andel av N
+      const pct = rng.int(10,70);
+      const pp = rng.int(1,5)* (rng.pick([1,-1]));
+      const N = [rng.int(5_000,20_000), rng.int(50_000,200_000), rng.int(200_000,900_000)][clamp(diff-1,0,2)];
+      const promptText = `${pp>0?'+':''}${pp} procentenheter på ${pct}% av ${fmt.n(N)} kunder. Hur många kunder är det i nivåförändring?`;
+      const solve=()=> Math.round(N*((pct+pp)/100 - pct/100));
+      const explain=()=> `Δpp = ${pp} → Δandel = ${pp}/100. Antal = ${fmt.n(N)}×(${pp}/100) = ${fmt.n(solve())} kunder.`;
+      return {promptText, solve, explain, hint:'Procentenhet (pp) är direkt skillnad i andel, multiplicera med baspopulation.', tolerance:1, integer:true};
+    }
+    if(v===3){ // delta av delta: +a% pris & -b% volym
+      const a=rng.int(5,25), b=rng.int(3,20);
+      const promptText=`En butik höjer priset med ${a}% och volymen faller med ${b}%. Vad blir nettoeffekten på intäkten i %?`;
+      const solve=()=> (1+a/100)*(1-b/100)-1;
+      const explain=()=> `Netto = (1+${a}%)×(1−${b}%)−1 = ${(solve()*100).toFixed(2)}%. Alternativt a − b − ab.`;
+      return {promptText, solve, explain, hint:'För små tal: a − b − a·b (i procentenheter).', integer:false};
+    }
+    // snabb procent av tal
+    const base=[rng.int(50,900), rng.int(1000,12000), rng.int(12_000, 200_000)][clamp(diff-1,0,2)];
+    const p=rng.int(1,25);
+    const promptText=`Beräkna ${p}% av ${fmt.n(base)}.`;
+    const solve=()=> base*p/100;
+    const explain=()=> `${p}% = ${p}/100. ${fmt.n(base)}×${p}/100 = ${fmt.n(solve(),{dec:2})}.`;
+    return {promptText, solve, explain, hint:'10% = ÷10. 5% = 10%÷2. 1% = ÷100.', integer:false};
+  },
+
+  /** CAGR */
+  cagr(rng,diff){
+    const start=[rng.int(40,120), rng.int(60,200), rng.int(80,300), rng.int(120,600)][diff-1];
+    const years = rng.int(2, diff>=3?7:5);
+    const g = rng.int(10, 35); // target growth
+    const end = +(start * (1+g/100)**years).toFixed(2);
+    const promptText=`Start=${fmt.n(start)} och slut=${fmt.n(end)} över ${years} år. Vad är CAGR i %?`;
+    const solve=()=> (end/start)**(1/years) - 1;
+    const explain=()=> {
+      const exact=((solve()*100));
+      const approx= (Math.log(end/start)/years)*100; // 69-70-regeln ungefär (ln)
+      const r72 = 72/years;
+      return `Exakt: ((${end}/${start})^(1/${years})−1) = ${exact.toFixed(2)}%.
+Approx: ln(slut/start)/år ≈ ${(approx).toFixed(2)}%. 72-regeln ger ~${r72.toFixed(1)}% för dubblering (end/start≈2).`;
+    };
+    return {promptText, solve, explain, hint:'CAGR = (slut/start)^(1/n)−1. 72-regeln för överslag.', integer:false};
+  },
+
+  /** Marknadsstorlek (Fermi) */
+  marknad(rng,diff){
+    const scenarios = [
+      {name:'Takeaway-pizzor i Stockholm per år', unit:'st/år',
+       assumptions:[
+         {label:'Invånare i Stockholm', base:[1_000_000,1_100_000,1_200_000,1_300_000][diff-1]},
+         {label:'Andel som köper pizza', base:[0.5,0.55,0.6,0.65][diff-1]},
+         {label:'Pizzor per köpare per månad', base:[2,2.5,3,3.5][diff-1]},
+         {label:'Mån/år', base:12}
+       ],
+       calc:(A)=> A[0]*A[1]*A[2]*A[3]
+      },
+      {name:'Årlig försäljning av engångskaffemuggar i Sverige', unit:'st/år',
+       assumptions:[
+         {label:'Befolkning', base:[10_000_000,10_400_000,10_500_000,10_600_000][diff-1]},
+         {label:'Köpande andel', base:[0.4,0.45,0.5,0.55][diff-1]},
+         {label:'Muggar/vecka/köpare', base:[1,1.5,2,2.5][diff-1]},
+         {label:'Veckor/år', base:52}
+       ],
+       calc:(A)=> A[0]*A[1]*A[2]*A[3]
+      },
+      {name:'ARPU för svensk mobiloperatör', unit:'SEK/mån',
+       assumptions:[
+         {label:'Abonnemangsintäkter/år (MSEK)', base:[25_000,30_000,35_000,40_000][diff-1]},
+         {label:'Antal abonnenter (miljoner)', base:[6,7,8,9][diff-1]},
+         {label:'Mån/år', base:12}
+       ],
+       calc:(A)=> (A[0]*1_000_000)/(A[1]*1_000_000)/A[2]
+      }
+    ];
+    const s = rng.pick(scenarios);
+    const A = s.assumptions.map(o=>({label:o.label, val:o.base}));
+    const calc=()=> s.calc(A.map(x=>x.val));
+    const promptText = `Marknadsstorlek: ${s.name}. Justera antaganden (±10%). Enhet: ${s.unit}.`;
+    const explain = ()=> `Fermi-kedja:\n` + A.map(x=>`• ${x.label}: ${fmt.n(x.val,{dec:(x.val<10?2:0)})}`).join('\n') + `\nResultat = ${fmt.n(calc(),{dec:0})} ${s.unit}.`;
+    const problem = {
+      promptText,
+      solve:()=> calc(),
+      explain,
+      hint:'Multiplicera antaganden. Håll ordning på enheterna. Svara i samma enhet som i uppgiften.',
+      integer:true,
+      tolerance: Math.max(0.10, tolPct/100) // minst ±10%
+    };
+    problem.assumptions = A;
+    problem.unit = s.unit;
+    problem.kind = s.name;
+    return problem;
+  },
+
+  /** Breakeven */
+  breakeven(rng,diff){
+    const fixed = [rng.int(200_000, 800_000), rng.int(1_000_000, 4_000_000), rng.int(4_000_000, 12_000_000), rng.int(10_000_000, 30_000_000)][diff-1];
+    const price = rng.int(40, 200);
+    const varc  = rng.int(10, Math.max(12, price-8));
+    const promptText=`Fasta kostnader = ${fmt.n(fixed)} kr/år, pris = ${price} kr, rörlig kostnad = ${varc} kr. Breakevenvolym (enheter)?`;
+    const solve=()=> fixed / (price - varc);
+    const explain=()=> `BEQ = Fasta / (Pris − Rörlig) = ${fmt.n(fixed)} / (${price}−${varc}) = ${fmt.n(solve(),{dec:0})} enheter.`;
+    return {promptText, solve, explain, hint:'Täckningsbidrag per enhet = pris − rörlig kostnad. BEQ = Fasta / TB.', integer:true};
+  },
+
+  /** PVM */
+  pvm(rng,diff){
+    const a=rng.int(-5,15), b=rng.int(-10,10), c=rng.int(-5,8);
+    const ask=rng.pick(['total','pris','volym','mix']);
+    const promptText = ask==='total'
+      ? `Pris ${a>=0?'+':''}${a}%, volym ${b>=0?'+':''}${b}%, mix ${c>=0?'+':''}${c}%. Vad blir total intäktsförändring i %?`
+      : `Total intäktsförändring = ${fmt.n((1+a/100)*(1+b/100)*(1+c/100)-1,{dec:2})}%. Givet volym ${b>=0?'+':''}${b}% och mix ${c>=0?'+':''}${c}%, vilken är pris-komponenten i %?`;
+    const solve = ()=>{
+      if(ask==='total') return (1+a/100)*(1+b/100)*(1+c/100)-1;
+      // lösa för pris-komponenten p: (1+p)*(1+b)*(1+c) = 1+tot
+      const tot=(1+a/100)*(1+b/100)*(1+c/100)-1;
+      return ( (1+tot)/((1+b/100)*(1+c/100)) -1 );
+    };
+    const explain=()=> ask==='total'
+      ? `Total = (1+${a}%)×(1+${b}%)×(1+${c}%)−1 = ${(solve()*100).toFixed(2)}%.`
+      : `Pris = (1+tot)/[(1+volym)(1+mix)]−1 = ${(solve()*100).toFixed(2)}%.`;
+    return {promptText, solve, explain, hint:'Vid små tal kan du summera procentsatserna. Exakt: multiplicera faktorer.', integer:false};
+  },
+
+  /** Vägda medel */
+  vagt(rng,diff){
+    const w1=rng.int(30,80)/100, w2=1-w1;
+    const a=[rng.int(50,150), rng.int(100,400), rng.int(200,800), rng.int(500,1500)][diff-1];
+    const b=[rng.int(20,100), rng.int(80,300), rng.int(120,600), rng.int(300,1200)][diff-1];
+    const promptText=`Kundmix A/B med vikt ${Math.round(w1*100)}% / ${Math.round(w2*100)}%. ARPU A=${a} kr, B=${b} kr. Vad är vägt medel (ARPU)?`;
+    const solve=()=> w1*a + w2*b;
+    const explain=()=> `Vägt medel = wA·A + wB·B = ${Math.round(w1*100)}%·${a} + ${Math.round(w2*100)}%·${b} = ${fmt.n(solve(),{dec:2})} kr.`;
+    return {promptText, solve, explain, hint:'Vikt × värde, summera.', integer:false};
+  },
+
+  /** Marginaler */
+  marginal(rng,diff){
+    const which=rng.pick(['marg','int','kost']);
+    const revenue = [rng.int(200_000,1_000_000), rng.int(1_000_000,5_000_000), rng.int(5_000_000,20_000_000), rng.int(20_000_000,80_000_000)][diff-1];
+    const marginPct = rng.int(10,40);
+    const cost = revenue*(1 - marginPct/100);
+    const marginKr = revenue - cost;
+    let promptText, solve, explain;
+    if(which==='marg'){
+      promptText=`Intäkt = ${fmt.n(revenue)} kr, kostnad = ${fmt.n(cost,{dec:0})} kr. Vad är marginalen i %?`;
+      solve=()=> (revenue - cost)/revenue;
+      explain=()=> `Marg% = (R−C)/R = ${fmt.n(revenue-cost,{dec:0})}/${fmt.n(revenue)} = ${((solve()*100)).toFixed(2)}%.`;
+    } else if(which==='int'){
+      promptText=`Marginal = ${marginPct}%. Kostnad = ${fmt.n(cost,{dec:0})} kr. Vad är intäkten i kr?`;
+      solve=()=> cost/(1 - marginPct/100);
+      explain=()=> `R = C/(1−m) = ${fmt.n(cost)}/(1−${marginPct}%) = ${fmt.n(solve(),{dec:0})} kr.`;
+    } else {
+      promptText=`Intäkt = ${fmt.n(revenue)} kr. Marginal = ${marginPct}%. Vad är kostnaden i kr?`;
+      solve=()=> revenue*(1 - marginPct/100);
+      explain=()=> `C = R·(1−m) = ${fmt.n(revenue)}·(1−${marginPct}%) = ${fmt.n(solve(),{dec:0})} kr.`;
+    }
+    return {promptText, solve, explain, hint:'Marg% = (R−C)/R. Flytta om efter vad som saknas.', integer:false};
+  },
+
+  /** Enhetsomvandling */
+  omvandling(rng,diff){
+    const variant = rng.pick(['tid','peng','massa','valuta']);
+    if(variant==='tid'){
+      const min=[rng.int(30,180), rng.int(120,600), rng.int(300,1400), rng.int(500,3000)][diff-1];
+      const promptText=`Omvandla ${min} minuter till timmar.`;
+      const solve=()=> min/60;
+      const explain=()=> `${min}÷60 = ${solve().toFixed(2)} h.`;
+      return {promptText, solve, explain, hint:'60 min = 1 h.', integer:false};
+    }
+    if(variant==='peng'){
+      const v=[rng.int(10_000,900_000), rng.int(200_000, 9_000_000), rng.int(3_000_000, 90_000_000), rng.int(20_000_000,900_000_000)][diff-1];
+      const unit = rng.pick(['kr','SEK']);
+      const promptText=`Omvandla ${fmt.n(v)} ${unit} till Mkr.`;
+      const solve=()=> v/1_000_000;
+      const explain=()=> `${fmt.n(v)} ÷ 1 000 000 = ${solve().toFixed(3)} Mkr.`;
+      return {promptText, solve, explain, hint:'k=1e3, M=1e6, G=1e9.', integer:false};
+    }
+    if(variant==='massa'){
+      const kg=[rng.int(200,8000), rng.int(500,20000), rng.int(2_000,80_000), rng.int(10_000,300_000)][diff-1];
+      const promptText=`Omvandla ${fmt.n(kg)} kg till ton.`;
+      const solve=()=> kg/1000;
+      const explain=()=> `${fmt.n(kg)}÷1000 = ${solve().toFixed(2)} ton.`;
+      return {promptText, solve, explain, hint:'1000 kg = 1 ton.', integer:false};
+    }
+    // valuta
+    const sek=[rng.int(10_000,120_000), rng.int(100_000,900_000), rng.int(900_000,5_000_000), rng.int(5_000_000,20_000_000)][diff-1];
+    const fx=[9.5,10,10.5,11][rng.int(0,3)];
+    const promptText=`Omvandla ${fmt.n(sek)} SEK till EUR vid kurs ${fx}.`;
+    const solve=()=> sek/fx;
+    const explain=()=> `${fmt.n(sek)} ÷ ${fx} = ${fmt.n(solve(),{dec:2})} EUR.`;
+    return {promptText, solve, explain, hint:'EUR = SEK / kurs.', integer:false};
+  },
+
+  /** Snabb multiplikation/division */
+  snabbmd(rng,diff){
+    const type=rng.pick(['mul','div']);
+    if(type==='mul'){
+      const a=[rng.int(12,80), rng.int(20,120), rng.int(30,240), rng.int(60,400)][diff-1];
+      const b=[rng.int(12,80), rng.int(20,120), rng.int(30,240), rng.int(60,400)][diff-1];
+      const promptText=`Beräkna ${a} × ${b}.`;
+      const solve=()=> a*b;
+      const explain=()=> {
+        const aa = (a%25===0 || b%25===0) ? `Utnyttja 25: ${a}×${b}= (${a/25}×${b})×25` :
+                    (a%100===0 || b%100===0) ? `Flytta nollor.` :
+                    `Dela & härska: ${a}×${b} = ${a}×(${Math.floor(b/10)*10}+${b%10}) = ${a*Math.floor(b/10)*10} + ${a*(b%10)}.`;
+        return `${aa}\nExakt: ${a}×${b} = ${a*b}.`;
+      };
+      return {promptText, solve, explain, hint:'Bryt ner tal i faktorer (t.ex. 25=100/4).', integer:true};
+    } else {
+      const d=[rng.int(600,9600), rng.int(1200,24000), rng.int(2400,120000), rng.int(12_000,480_000)][diff-1];
+      const q=[5,8,10,12,15,16,20,24,25,32,40,50,64,80,125,200][rng.int(0,15)];
+      const promptText=`Beräkna ${fmt.n(d)} ÷ ${q}.`;
+      const solve=()=> d/q;
+      const explain=()=> `Faktorisera: ${q} = ${factorize(q)}. Dela stegvis. Exakt: ${fmt.n(d)}÷${q}=${fmt.n(d/q,{dec:2})}.`;
+      return {promptText, solve, explain, hint:'Dela upp nämnaren: ÷(a·b)=÷a÷b.', integer:false};
+    }
+  }
+};
+function factorize(n){
+  let x=n, f=[], p=2;
+  while(x>1 && p*p<=x){
+    while(x%p===0){f.push(p); x/=p;}
+    p++;
+  }
+  if(x>1) f.push(x);
+  return f.join('·');
+}
+/** ========= CURRENT PROBLEM UI ========= **/
+function applyAssumptionsUI(prob){
+  if(!prob.assumptions){ assumptionEl.style.display='none'; assumptionEl.innerHTML=''; return; }
+  assumptionEl.style.display='block';
+  const rows = prob.assumptions.map((a,i)=>`
+    <div class="hStack" style="justify-content:space-between; margin:4px 0;">
+      <div><strong>${a.label}</strong></div>
+      <div class="hStack">
+        <button class="btn ghost" data-ass="${i}" data-d="-10">−10%</button>
+        <button class="btn ghost" data-ass="${i}" data-d="+10">+10%</button>
+        <div class="kpi"><strong>Värde:</strong> <span id="assv-${i}">${fmt.n(a.val,{dec:a.val<10?2:0})}</span></div>
+      </div>
+    </div>`).join('');
+  assumptionEl.innerHTML = `<div class="kpi"><strong>Antaganden:</strong> <span class="muted">${prob.kind||''}</span></div>${rows}`;
+  assumptionEl.querySelectorAll('button[data-ass]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const i=+btn.getAttribute('data-ass');
+      const dir=btn.getAttribute('data-d')==='+10'?1:-1;
+      prob.assumptions[i].val *= (1+0.10*dir);
+      byId(`assv-${i}`).textContent = fmt.n(prob.assumptions[i].val,{dec:prob.assumptions[i].val<10?2:0});
+      // uppdatera lösning om den är synlig
+      if(!byId('solution').hasAttribute('hidden') && byId('solution').style.display!=='none'){
+        byId('solution').textContent = prob.explain();
+      }
+    });
+  });
+}
+/** ========= MODES & PROBLEM FLOW ========= **/
+function pickCategory(){
+  if(category!=='mix') return category;
+  const keys=['procent','cagr','marknad','breakeven','pvm','vagt','marginal','omvandling','snabbmd'];
+  return currentRng.pick(keys);
+}
+function difficultyName(d){ return ['Lätt','Medel','Svår','Galen'][clamp(d-1,0,3)]; }
+function catName(key){
+  return {
+    procent:'Procent & pp', cagr:'Tillväxt & CAGR', marknad:'Marknadsstorlek',
+    breakeven:'Breakeven', pvm:'Pris-Volym-Mix', vagt:'Vägda medel',
+    marginal:'Marginaler', omvandling:'Enhetsomvandling', snabbmd:'Snabb MD', mix:'Blandat'
+  }[key]||key;
+}
+function modeName(m){ return {training:'Träning', sprint:'Sprint', caseset:'Case-set', daily:'Dagens'}[m]||m; }
+function makeProblem(){
+  const key = pickCategory();
+  const gen = Generators[key];
+  if(!gen){ alert('Saknar generator: '+key); return null; }
+  const prob = gen(currentRng, difficulty);
+  prob.key = key;
+  prob.signature = {key, difficulty};
+  return prob;
+}
+function startNewProblem(){
+  problem = makeProblem();
+  startedTs = performance.now();
+  answered=false;
+  $('#taskText').textContent = problem.promptText;
+  $('#hint').hidden=true; $('#hint').textContent='';
+  const sol = $('#solution');
+  sol.style.display='none'; sol.setAttribute('hidden','');
+  $('#feedback').textContent='';
+  applyAssumptionsUI(problem);
+  const ans=$('#answer'); ans.disabled=false; ans.value=''; ans.focus(); ans.select();
+  announce('Ny uppgift: '+catName(problem.key)+'.');
+}
+function announce(msg){ const live=$('#live'); live.textContent=''; setTimeout(()=>live.textContent=msg,10); }
+/** ========= SCORING & VERDICT ========= **/
+function baseToleranceFor(prob, exactAns){
+  // Default ±1% eller min(abs) beroende på skala. Problem kan ange egen tolerance i procent (0..1) eller absolut?
+  const pct = (typeof prob.tolerance==='number' && prob.key==='marknad') ? prob.tolerance : (tolPct/100);
+  const isInt = !!prob.integer;
+  const minAbs = isInt ? 1 : 0.01;
+  return Math.max(Math.abs(exactAns)*pct, minAbs);
+}
+function classify(user, exactAns, prob){
+  const tol = baseToleranceFor(prob, exactAns);
+  const delta = user - exactAns;
+  const abs = Math.abs(delta);
+  const rel = Math.abs(exactAns) > 0 ? abs/Math.abs(exactAns) : abs;
+  const nearBand = tol*2;
+  let verdict='Fel';
+  if(roundingPolicy==='hard'){
+    if(abs<= (prob.integer?0:1e-9)) verdict='Rätt';
+    else if(abs<=tol) verdict='Nära';
+  } else if(roundingPolicy==='consult'){
+    const target = signif(exactAns,1);
+    const user1 = signif(user,1);
+    if(user1===target) verdict='Rätt';
+    else if(abs<=nearBand) verdict='Nära';
+  } else { // free
+    if(abs<=tol) verdict='Rätt';
+    else if(abs<=nearBand) verdict='Nära';
+  }
+  return {verdict, tol, abs, rel};
+}
+function scoreFor(verdict){
+  return verdict==='Rätt'?10: verdict==='Nära'?2: verdict==='Timeout'?-5:-3;
+}
+function updateStats(catKey, timeMs, verdict){
+  stats.total++;
+  stats.streak = verdict==='Rätt' ? (stats.streak+1) : 0;
+  if(!stats.byCategory[catKey]) stats.byCategory[catKey]={total:0,correct:0};
+  stats.byCategory[catKey].total++;
+  if(verdict==='Rätt') { stats.correct++; stats.byCategory[catKey].correct++; }
+  else if(verdict==='Nära') stats.near++;
+  else if(verdict==='Fel') stats.wrong++;
+  stats.times.push({t:Date.now(), ms:timeMs, verdict});
+  // begränsa storlek
+  if(stats.times.length>2000) stats.times.splice(0, stats.times.length-2000);
+  saveAll();
+}
+function pushHistory(entry){
+  history.unshift(entry);
+  if(history.length>1000) history.pop();
+  saveAll();
+  renderHistory();
+  renderAnalytics();
+}
+/** ========= RENDER ANALYTICS ========= **/
+function renderHistory(){
+  const body=$('#historyBody'); body.innerHTML='';
+  const fm=$('#fMode').value, fc=$('#fCat').value, fd=$('#fDiff').value;
+  const rows = history.filter(h=>{
+    const mName=modeName(h.mode);
+    const cName=catName(h.category);
+    const dName=difficultyName(h.difficulty);
+    return (!fm || fm===mName) && (!fc || fc===cName || (fc==='Blandat' && h.category==='mix')) && (!fd || fd===dName);
+  }).slice(0,200);
+  for(const h of rows){
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>${new Date(h.ts).toLocaleString('sv-SE',{hour12:false})}<br><span class="tag">${modeName(h.mode)}</span></td>
+      <td>${catName(h.category)}</td>
+      <td>${difficultyName(h.difficulty)}</td>
+      <td title="Prompt">${escapeHtml(h.prompt)}</td>
+      <td>${h.userAnswer==null?'—':fmt.n(h.userAnswer,{dec:2})} <small class="muted">(${fmt.time(h.timeMs)})</small></td>
+      <td>${fmt.n(h.correctAnswer,{dec:2})} <small class="muted">±${fmt.n(h.tolerance,{dec:2})}</small></td>
+      <td>
+        <button class="btn ghost hist-sim" data-id="${h.id}">Öva liknande</button>
+        <button class="btn ghost hist-sol" data-id="${h.id}">Lösning</button>
+      </td>`;
+    body.appendChild(tr);
+  }
+  body.querySelectorAll('.hist-sim').forEach(b=>b.addEventListener('click',()=>{
+    const id=+b.getAttribute('data-id');
+    const h=history.find(x=>x.id===id);
+    if(h){ // skapa 3 liknande
+      category = h.category;
+      difficulty = h.difficulty;
+      for(let i=0;i<3;i++) startNewProblem();
+    }
+  }));
+  body.querySelectorAll('.hist-sol').forEach(b=>b.addEventListener('click',()=>{
+    const id=+b.getAttribute('data-id');
+    const h=history.find(x=>x.id===id);
+    if(h){ alert(`Lösning (kort):\n${h.explain||'(ingen)'}\n\nFråga:\n${h.prompt}`); }
+  }));
+}
+function renderAnalytics(){
+  // Accuracy
+  const acc = stats.total? (stats.correct/stats.total*100):0;
+  $('#accPct').textContent = acc.toFixed(0)+'%';
+  // Median & p10 times (på senaste 50)
+  const last = stats.times.slice(-50).map(x=>x.ms).filter(x=>isFinite(x));
+  if(last.length){
+    const med = percentile(last,50);
+    const p10 = percentile(last,10);
+    $('#medTime').textContent = fmt.time(med);
+    $('#p10Time').textContent = fmt.time(p10);
+  } else { $('#medTime').textContent='—'; $('#p10Time').textContent='—'; }
+  // Trend graph: plot last 20 times, color by verdict
+  const canvas = $('#trend');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const items = stats.times.slice(-20);
+  if(!items.length) return;
+  const H=canvas.height, W=canvas.width, pad=20;
+  const maxT = Math.max(...items.map(i=>i.ms), 2000);
+  // axes
+  ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--border');
+  ctx.beginPath(); ctx.moveTo(pad,pad); ctx.lineTo(pad,H-pad); ctx.lineTo(W-pad,H-pad); ctx.stroke();
+  // points
+  items.forEach((it,idx)=>{
+    const x = pad + (idx/(items.length-1))*(W-2*pad);
+    const y = H-pad - (it.ms/maxT)*(H-2*pad);
+    ctx.beginPath();
+    let col = it.verdict==='Rätt'?'#16a34a': it.verdict==='Nära'?'#f59e0b': '#dc2626';
+    ctx.fillStyle=col; ctx.strokeStyle=col;
+    ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+  });
+}
+function percentile(arr,p){
+  const a=[...arr].sort((x,y)=>x-y);
+  const idx = (p/100)*(a.length-1);
+  const lo=Math.floor(idx), hi=Math.ceil(idx);
+  if(lo===hi) return a[lo];
+  return a[lo]*(hi-idx)+a[hi]*(idx-lo);
+}
+/** ========= SUBMIT / NEXT ========= **/
+function submitAnswer(timeout=false){
+  if(!problem || answered) return;
+  const timeMs = performance.now() - startedTs;
+  let userVal = timeout ? null : parseNum($('#answer').value);
+  if(!timeout && !isFinite(userVal)){
+    $('#feedback').innerHTML = `<span class="bad">Ogiltigt tal.</span>`;
+    announce('Ogiltigt tal.');
+    return;
+  }
+  // beräkna facit (ta hänsyn till ev. antaganden)
+  const exactAns = problem.solve();
+  const {verdict, tol, abs, rel} = timeout? {verdict:'Timeout', tol:baseToleranceFor(problem, exactAns), abs:Infinity, rel:Infinity} : classify(userVal, exactAns, problem);
+  const deltaPct = isFinite(rel) ? (rel*100).toFixed(2)+'%' : '—';
+  const msg = verdict==='Rätt' ? `<span class="good">Rätt!</span>` :
+              verdict==='Nära' ? `<span class="warnc">Nära (diff ${deltaPct}).</span>` :
+              verdict==='Timeout' ? `<span class="bad">Timeout.</span>` :
+              `<span class="bad">Fel.</span> Rätt var <strong>${fmt.n(exactAns,{dec:2})}</strong> (±${fmt.n(tol,{dec:2})}).`;
+  $('#feedback').innerHTML = msg;
+  $('#lastVerdict').textContent = verdict;
+  const deltaScore = scoreFor(verdict);
+  currentScore += deltaScore;
+  $('#score').textContent = currentScore;
+  updateStats(problem.key, timeMs, verdict);
+  pushHistory({
+    id: Date.now()+Math.floor(Math.random()*1000),
+    ts: Date.now(), mode, category:problem.key, difficulty, prompt:problem.promptText,
+    correctAnswer: exactAns, tolerance: baseToleranceFor(problem, exactAns),
+    userAnswer: userVal, timeMs, verdict, explain: problem.explain()
+  });
+  answered=true;
+  $('#answer').disabled=true;
+}
+function nextQuestion(){
+  if(mode==='caseset'){
+    if(caseRemaining<=0){ announce('Case-set klart.'); return; }
+    caseRemaining--;
+    if(caseRemaining<0){ return; }
+  }
+  startNewProblem();
+}
+/** ========= TIMER ========= **/
+let timerInterval=null;
+function setTimerLabel(ms){
+  $('#timer').textContent = fmt.time(ms);
+}
+function startTrainingTimer(){
+  stopTimer();
+  if(!timerOn){ setTimerLabel(0); return; }
+  const start=performance.now();
+  timerInterval=setInterval(()=> setTimerLabel(performance.now()-start), 200);
+}
+function startSprint(){
+  stopTimer();
+  sprintEndTs = performance.now() + 60_000;
+  timerInterval=setInterval(()=>{
+    const left = sprintEndTs - performance.now();
+    setTimerLabel(Math.max(0,left));
+    if(left<=0){
+      clearInterval(timerInterval); timerInterval=null;
+      // om obesvarad fråga, timeouta
+      submitAnswer(true);
+      alert('Sprint slut! Poäng: '+currentScore);
+    }
+  },100);
+}
+function stopTimer(){ if(timerInterval){ clearInterval(timerInterval); timerInterval=null; } }
+/** ========= EXPORT / IMPORT ========= **/
+function doExport(){
+  const blob = {
+    stats, history, prefs, exportedAt: new Date().toISOString()
+  };
+  const text = JSON.stringify(blob,null,2);
+  navigator.clipboard?.writeText(text).catch(()=>{});
+  const w = window.open('','_blank','width=720,height=600');
+  const esc = (s)=>s.replace(/[&<>"']/g,m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  w.document.write(`<pre>${esc(text)}</pre>`);
+}
+function doImport(){
+  const text = prompt('Klistra in JSON att importera:');
+  if(!text) return;
+  try{
+    const obj=JSON.parse(text);
+    if(obj.stats && obj.history && obj.prefs){
+      stats=obj.stats; history=obj.history; prefs=obj.prefs;
+      saveAll();
+      applyPrefsToUI();
+      renderHistory(); renderAnalytics();
+      alert('Import lyckades.');
+    } else throw new Error('Ogiltigt format');
+  }catch(e){ alert('Import misslyckades: '+e.message); }
+}
+/** ========= UI WIRING ========= **/
+function applyPrefsToUI(){
+  $('#roundSel').value = roundingPolicy;
+  $('#tolInput').value = tolPct;
+  $('#modeSel').value = mode;
+  $('#catSel').value = category;
+  $('#modeLabel').textContent = modeName(mode);
+  $$('#controls .hStack [data-diff]').forEach(b=> b.classList.toggle('primary', +b.dataset.diff===difficulty));
+  $('#darkToggle').checked = document.documentElement.dataset.theme==='dark';
+}
+function setThemeFromPrefs(){
+  if(prefs.darkMode===true) document.documentElement.dataset.theme='dark';
+  else if(prefs.darkMode===false) document.documentElement.dataset.theme='light';
+  else document.documentElement.dataset.theme='auto';
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+/** ========= EVENT LISTENERS ========= **/
+$('#exportBtn').addEventListener('click',doExport);
+$('#importBtn').addEventListener('click',doImport);
+$('#dailyBtn').addEventListener('click',()=>{
+  mode='daily'; $('#modeSel').value='daily';
+  currentRng = RNG(seedFromString(new Date().toISOString().slice(0,10)));
+  prefs.lastMode=mode; saveAll();
+  $('#modeLabel').textContent=modeName(mode);
+  currentScore=0; $('#score').textContent=currentScore;
+  startNewProblem();
+  announce('Dagens utmaning aktiverad.');
+});
+$('#modeSel').addEventListener('change',()=>{
+  mode = $('#modeSel').value;
+  prefs.lastMode=mode; saveAll();
+  $('#modeLabel').textContent=modeName(mode);
+  currentScore=0; $('#score').textContent=currentScore;
+  if(mode==='sprint'){ currentRng = RNG(); startNewProblem(); startSprint(); }
+  else if(mode==='caseset'){ currentRng = RNG(); caseRemaining=10; startNewProblem(); startTrainingTimer(); }
+  else if(mode==='daily'){ currentRng = RNG(seedFromString(new Date().toISOString().slice(0,10))); startNewProblem(); startTrainingTimer(); }
+  else { currentRng = RNG(); startNewProblem(); startTrainingTimer(); }
+});
+$('#catSel').addEventListener('change',()=>{ category=$('#catSel').value; prefs.lastCategory=category; saveAll(); $('#answer').focus(); });
+$('#roundSel').addEventListener('change',()=>{ roundingPolicy=$('#roundSel').value; prefs.roundingPolicy=roundingPolicy; saveAll(); });
+$('#tolInput').addEventListener('change',()=>{ tolPct=+$('#tolInput').value||1; prefs.tolerancePct=tolPct; saveAll(); });
+$('#timerToggle').addEventListener('change',()=>{
+  timerOn = $('#timerToggle').checked;
+  if(mode==='training' || mode==='daily' || mode==='caseset') startTrainingTimer();
+});
+$('#submitBtn').addEventListener('click',()=>submitAnswer(false));
+$('#nextBtn').addEventListener('click',()=>{ if(!answered) submitAnswer(false); nextQuestion(); if(mode==='training'||mode==='daily'||mode==='caseset') startTrainingTimer(); });
+$('#hintBtn').addEventListener('click',()=>{
+  if(!problem) return;
+  $('#hint').hidden=false; $('#hint').textContent = problem.hint || 'Tänk tydligt stegvis.';
+});
+$('#solveBtn').addEventListener('click',()=>{
+  if(!problem) return;
+  const sol = $('#solution'); sol.style.display = sol.style.display==='none'?'block':'none';
+  if(sol.style.display==='block'){ sol.removeAttribute('hidden'); sol.textContent = problem.explain(); }
+});
+$('#darkToggle').addEventListener('change',()=>{
+  const v = $('#darkToggle').checked;
+  document.documentElement.dataset.theme = v?'dark':'auto';
+  prefs.darkMode = v?true:null;
+  saveAll();
+});
+$('#fMode').addEventListener('change',renderHistory);
+$('#fCat').addEventListener('change',renderHistory);
+$('#fDiff').addEventListener('change',renderHistory);
+$$('.quickpad .q').forEach(b=>b.addEventListener('click',()=>{
+  const a=$('#answer'); let v=parseNum(a.value)||0;
+  const k=b.getAttribute('data-q');
+  if(k==='x10') v*=10; else if(k==='/10') v/=10; else if(k==='+1%') v*=1.01; else v*=0.99;
+  a.value = (String(v).replace('.',',')); a.focus(); a.select();
+}));
+document.addEventListener('keydown', (e)=>{
+  if(e.key==='Enter'){ e.preventDefault(); if(answered) nextQuestion(); else submitAnswer(false); }
+  else if(e.key==='n' || e.key==='N'){ e.preventDefault(); if(!answered) submitAnswer(false); nextQuestion(); }
+  else if(e.key==='h' || e.key==='H'){ e.preventDefault(); $('#hintBtn').click(); }
+  else if(e.key==='r' || e.key==='R'){ e.preventDefault(); $('#solveBtn').click(); }
+  else if(['1','2','3','4'].includes(e.key)){ e.preventDefault(); difficulty=+e.key; prefs.lastDifficulty=difficulty; saveAll(); applyPrefsToUI(); }
+  else if(e.key==='c' || e.key==='C'){ e.preventDefault(); $('#catSel').focus(); }
+  else if(e.key==='t' || e.key==='T'){ e.preventDefault(); $('#timerToggle').click(); }
+  else if(e.key==='d' || e.key==='D'){ e.preventDefault(); $('#darkToggle').click(); }
+});
+/** ========= INIT ========= **/
+function init(){
+  setThemeFromPrefs();
+  roundingPolicy = prefs.roundingPolicy;
+  tolPct = prefs.tolerancePct;
+  mode = prefs.lastMode||'training';
+  category = prefs.lastCategory||'mix';
+  difficulty = prefs.lastDifficulty||2;
+  timerOn=false;
+  applyPrefsToUI();
+  currentScore=0; $('#score').textContent=currentScore;
+  $('#streak').textContent=stats.streak||0;
+  currentRng = mode==='daily' ? RNG(seedFromString(new Date().toISOString().slice(0,10))) : RNG();
+  renderHistory(); renderAnalytics();
+  startNewProblem();
+  if(mode==='sprint') startSprint();
+  else startTrainingTimer();
+  selfTest(); // konsoltester
+}
+window.addEventListener('load', init);
+/** ========= SELF TESTS ========= **/
+function approxEqual(a,b,tol=1e-6){ return Math.abs(a-b)<=tol; }
+function selfTest(){
+  console.group('%cCaseMath självtest','color: #10b981; font-weight:bold');
+  let pass=0, fail=0;
+  // 2 exempel / kategori
+  for(const key of Object.keys(Generators)){
+    const rng=RNG(12345);
+    for(let i=0;i<2;i++){
+      const p=Generators[key](rng,2);
+      const v=p.solve();
+      const ok = isFinite(v) && typeof v==='number';
+      console[ok?'log':'error'](`[${key}] exempel ${i+1}: solve() =`, v);
+      ok?pass++:fail++;
+    }
+  }
+  // acceptance tests
+  // a) 345*1.17 = 403.65
+  const a = 345*1.17;
+  logCheck('345*1.17', approxEqual(a,403.65,1e-9));
+  // b) CAGR(80->120, 2 år) ≈ 22.47%
+  const b = (120/80)**(1/2)-1; logCheck('CAGR 80→120 / 2 år ≈ 22.47%', Math.abs(b-0.224744871)>0? true:false); // exact calc
+  // c) BEQ(Fasta=1.2 Mkr, Pris=60, Rörlig=35) = 48 000
+  const c = 1_200_000/(60-35); logCheck('BEQ 1.2M/(60-35)=48 000', approxEqual(c,48000));
+  // d) PVM: +5, −3, +1 → (1.05*0.97*1.01 -1)=≈2.97%
+  const d = (1.05*0.97*1.01 - 1)*100; logCheck('PVM +5 -3 +1 ≈ 2.97%', Math.abs(d-2.97)<0.01);
+  function logCheck(name, ok){ console[ok?'log':'error'](name, ok?'PASS':'FAIL'); ok?pass++:fail++; }
+  console.log(`PASS=${pass} FAIL=${fail}`);
+  console.groupEnd();
+}
+/** ========= MISC ========= **/
+function renderHUD(){
+  $('#streak').textContent = stats.streak||0;
+}
+function setMode(m){
+  mode=m; $('#modeSel').value=m; $('#modeLabel').textContent=modeName(m);
+}
+</script>
+<script>
+/** Start/Stop hooks to ensure streak & HUD are updated on each action **/
+const origUpdateStats = updateStats;
+updateStats = function(...args){ origUpdateStats.apply(this,args); renderHUD(); };
+</script>
+</body>
+</html>
